@@ -1,74 +1,54 @@
-cmake_minimum_required(VERSION 3.20)
-
+cmake_minimum_required(VERSION 3.21)
 project(MiniCAD LANGUAGES CXX)
 
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 
-set(Qt6_DIR
-    "D:/programfiles/Qt/6.8.3/msvc2022_64/lib/cmake/Qt6"
-    CACHE PATH "Qt6 CMake directory"
+find_package(Qt6 6.5 REQUIRED COMPONENTS Widgets Svg)
+
+set(MINICAD_UI_SOURCES
+    src/app/MiniCadWindow.cpp src/app/MiniCadWindow.h
+    src/app/MainToolbar.cpp src/app/MainToolbar.h
+    src/app/ToolbarModel.cpp src/app/ToolbarModel.h
+    src/app/ToolbarCommands.h
+    src/app/Icons.cpp src/app/Icons.h
+    src/app/ThemeManager.cpp src/app/ThemeManager.h
+    src/theme/Tokens.cpp src/theme/Tokens.h
+    src/theme/QssTemplate.cpp src/theme/QssTemplate.h
 )
-
-set(VTK_DIR
-    "D:/CAD/Env/VTK/VTK-9.4.1-install-debug/lib/cmake/vtk-9.4"
-    CACHE PATH "VTK CMake directory"
-)
-
-find_package(Qt6 6.8 REQUIRED COMPONENTS
-    Widgets
-    OpenGLWidgets
-    Svg
-)
-
-find_package(VTK 9.4 REQUIRED COMPONENTS
-    CommonCore
-    CommonDataModel
-    FiltersSources
-    GUISupportQt
-    InteractionStyle
-    RenderingCore
-    RenderingOpenGL2
-)
-
-set(OpenCASCADE_DIR
-    "D:/CAD/Env/OCCT/OCCT-8_0_2-debug-install/cmake"
-    CACHE PATH "OCCT Debug CMake directory"
-)
-
-find_package(OpenCASCADE CONFIG REQUIRED)
-
-add_executable(MiniCAD
-    src/main.cpp
-    src/MiniCadToolbar.h
-    src/MiniCadToolbar.cpp
-    resources/minicad_icons.qrc
-)
-
+add_library(minicad_ui STATIC ${MINICAD_UI_SOURCES})
+target_include_directories(minicad_ui PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+target_link_libraries(minicad_ui PUBLIC Qt6::Widgets Qt6::Svg)
 if(MSVC)
-    target_compile_options(MiniCAD PRIVATE /utf-8)
+    target_compile_options(minicad_ui PUBLIC /utf-8)
 endif()
 
-target_include_directories(MiniCAD PRIVATE
-    ${OpenCASCADE_INCLUDE_DIR}
-)
+add_executable(MiniCAD WIN32 src/main.cpp resources/fabricad.qrc)
+target_link_libraries(MiniCAD PRIVATE minicad_ui)
 
-target_link_directories(MiniCAD PRIVATE
-    ${OpenCASCADE_LIBRARY_DIR}
-)
+# Deploy Qt DLLs and plugins for running outside Visual Studio.
+if(WIN32)
+    get_target_property(_qt_qmake Qt6::qmake IMPORTED_LOCATION)
+    get_filename_component(_qt_bin "${_qt_qmake}" DIRECTORY)
+    find_program(MINICAD_WINDEPLOYQT windeployqt HINTS "${_qt_bin}")
+    if(MINICAD_WINDEPLOYQT)
+        add_custom_command(TARGET MiniCAD POST_BUILD
+            COMMAND "${MINICAD_WINDEPLOYQT}" --no-translations
+                "$<IF:$<CONFIG:Debug>,--debug,--release>" "$<TARGET_FILE:MiniCAD>"
+            VERBATIM)
+    endif()
+endif()
 
-target_link_libraries(MiniCAD PRIVATE
-    Qt6::Widgets
-    Qt6::Svg
-    Qt6::OpenGLWidgets
-    ${VTK_LIBRARIES}
-    ${OpenCASCADE_LIBRARIES}
-    TKIVtk
-)
-
-vtk_module_autoinit(
-    TARGETS MiniCAD
-    MODULES ${VTK_LIBRARIES}
-)
+option(MINICAD_BUILD_TESTS "Build toolbar integration tests" OFF)
+if(MINICAD_BUILD_TESTS)
+    enable_testing()
+    find_package(Qt6 REQUIRED COMPONENTS Test)
+    add_executable(toolbar_integration tests/ToolbarIntegration.cpp resources/fabricad.qrc)
+    target_link_libraries(toolbar_integration PRIVATE minicad_ui Qt6::Test)
+    add_test(NAME toolbar_integration COMMAND toolbar_integration)
+    set_tests_properties(toolbar_integration PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 60)
+endif()
