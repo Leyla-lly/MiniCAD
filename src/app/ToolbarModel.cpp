@@ -1,4 +1,4 @@
-// MiniCAD adaptation (2026-12-11): UI commands use app/ToolbarCommands.h.
+﻿// MiniCAD adaptation (2026-12-11): UI commands use app/ToolbarCommands.h.
 // FabriCAD app: toolbar structure from the registry.
 // SPDX-License-Identifier: LGPL-2.1-or-later
 #include "app/ToolbarModel.h"
@@ -345,7 +345,7 @@ std::string shortToolLabel(const minicad::ToolInfo& info) {
       {"assembly.new-component", "New comp"}, {"assembly.as-built-joint", "As-built"},
       {"assembly.rigid-group", "Rigid grp"}, {"assembly.drive-joint", "Drive"},
       {"assembly.interference", "Interfere"}, {"assembly.move", "Move comp"}, {"assembly.insert-design", "Insert"},
-      {"app.parameters", "Params"},          {"app.preferences", "Settings"},
+      {"app.parameters", "Expr"},          {"app.preferences", "Settings"},
       {"construct.offset-plane", "Plane"},   {"construct.plane-at-angle", "Angle"},
       {"construct.plane-three-points", "3-pt plane"}, {"construct.tangent-plane", "Tangent"},
       {"part.rectangular-pattern", "Pattern"}, {"part.circular-pattern", "Circ pat"},

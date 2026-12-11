@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.21)
+﻿cmake_minimum_required(VERSION 3.21)
 project(MiniCAD LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
@@ -10,6 +10,7 @@ set(CMAKE_AUTORCC ON)
 find_package(Qt6 6.5 REQUIRED COMPONENTS Widgets Svg)
 
 set(MINICAD_UI_SOURCES
+    src/app/SidebarPanel.cpp src/app/SidebarPanel.h
     src/app/MiniCadWindow.cpp src/app/MiniCadWindow.h
     src/app/MainToolbar.cpp src/app/MainToolbar.h
     src/app/ToolbarModel.cpp src/app/ToolbarModel.h
@@ -18,6 +19,7 @@ set(MINICAD_UI_SOURCES
     src/app/ThemeManager.cpp src/app/ThemeManager.h
     src/theme/Tokens.cpp src/theme/Tokens.h
     src/theme/QssTemplate.cpp src/theme/QssTemplate.h
+    src/app/MiniCadSidebar.h
 )
 add_library(minicad_ui STATIC ${MINICAD_UI_SOURCES})
 target_include_directories(minicad_ui PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")

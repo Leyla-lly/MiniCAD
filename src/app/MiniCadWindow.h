@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include "app/ToolbarCommands.h"
 #include <QMainWindow>
 class QLabel;
@@ -17,5 +17,6 @@ class MiniCadWindow : public QMainWindow {
   ToolManager manager_;
   fabricad::app::MainToolbar* toolbar_ = nullptr;
   QLabel* canvas_ = nullptr;
+  QWidget* buildAppBar();
 };
 }

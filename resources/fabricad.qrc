@@ -1,4 +1,4 @@
-<!DOCTYPE RCC><RCC version="1.0">
+﻿<!DOCTYPE RCC><RCC version="1.0">
 <qresource prefix="/">
   <file>theme/app.qss.tmpl</file>
   <file>fonts/JetBrainsMono-Medium.ttf</file>
@@ -215,6 +215,7 @@
   <file>icons/dark/part-coil.svg</file>
   <file>icons/dark/part-combine.svg</file>
   <file>icons/dark/part-cylinder.svg</file>
+  <file>icons/dark/part-cone.svg</file>
   <file>icons/dark/part-draft.svg</file>
   <file>icons/dark/part-edit-feature.svg</file>
   <file>icons/dark/part-export-3mf.svg</file>
@@ -303,6 +304,7 @@
   <file>icons/dark/sketch-finish.svg</file>
   <file>icons/dark/sketch-intersect.svg</file>
   <file>icons/dark/sketch-line.svg</file>
+  <file>icons/dark/sketch-profile.svg</file>
   <file>icons/dark/sketch-look-at.svg</file>
   <file>icons/dark/sketch-mirror.svg</file>
   <file>icons/dark/sketch-move.svg</file>
@@ -562,6 +564,7 @@
   <file>icons/light/part-coil.svg</file>
   <file>icons/light/part-combine.svg</file>
   <file>icons/light/part-cylinder.svg</file>
+  <file>icons/light/part-cone.svg</file>
   <file>icons/light/part-draft.svg</file>
   <file>icons/light/part-edit-feature.svg</file>
   <file>icons/light/part-export-3mf.svg</file>
@@ -650,6 +653,7 @@
   <file>icons/light/sketch-finish.svg</file>
   <file>icons/light/sketch-intersect.svg</file>
   <file>icons/light/sketch-line.svg</file>
+  <file>icons/light/sketch-profile.svg</file>
   <file>icons/light/sketch-look-at.svg</file>
   <file>icons/light/sketch-mirror.svg</file>
   <file>icons/light/sketch-move.svg</file>
