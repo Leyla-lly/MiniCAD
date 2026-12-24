@@ -53,11 +53,11 @@ static QString chineseGroupName(const QString& name)
 namespace fabricad::app {
 
 namespace {
-constexpr int kIcon = 24;          // tool icon (5.1)
+constexpr int kIcon = 32;          // tool icon (5.1)
 constexpr int kSmallIcon = 18;     // flat grids (CONSTRAINTS)
-constexpr int kButtonHeight = 50;  // icon + gap + label.sm
+constexpr int kButtonHeight = 58;  // icon + gap + label.sm
 constexpr int kCaptionHeight = 20;
-constexpr int kRowHeight = 74;     // 52 button row + 16 caption + border
+constexpr int kRowHeight = 82;     // 52 button row + 16 caption + border
 constexpr int kMinButtonWidth = 48;
 constexpr int kSplitArrowExtra = 13;  // label room lost to a split button's arrow zone
 constexpr int kButtonSpacing = 2;
@@ -65,9 +65,7 @@ constexpr int kSectionMargin = 4;  // left and right inside a section
 constexpr int kSectionPadding = 2 * kSectionMargin + 1;  // + the 1 px divider
 
 QString menuText(const minicad::ToolInfo& i) {
-  QString t = minicad::qs(i.name);
-  if (!i.shortcut.empty()) t += "\t" + minicad::qs(i.shortcut);
-  return t;
+    return minicad::qs(i.name);
 }
 
 /// A tool's dropdown entry. Toggles (Snap, Sketch Grid, Show Profile, filters) are checkable and
@@ -175,7 +173,7 @@ void MainToolbar::addVariantMenu(Page& p, QToolButton* b, const ToolbarSection& 
   auto it = model.variants.find(tool);
   if (it == model.variants.end()) return;
   auto* menu = new QMenu(b);
-  menu->setToolTipsVisible(true);
+  menu->setToolTipsVisible(false);
   for (minicad::ITool* t : it->second) {
     QAction* a = addToolMenuAction(menu, t->info());
     a->setToolTip(minicad::qs(t->info().tooltip));
@@ -786,9 +784,31 @@ void MainToolbar::fit() {
         // width budget (3.4): max(48, label + 12), plus the arrow of dropdown buttons
         b->ensurePolished();
         // split buttons: the 16 px arrow zone (QSS padding-right 17, wider since 2026-10-23)
-        const int arrow = !b->menu() ? 0 : b->popupMode() == QToolButton::MenuButtonPopup ? kSplitArrowExtra : 8;
-        const int w = std::max(kMinButtonWidth, QFontMetrics(b->font()).horizontalAdvance(b->text()) + 12 + arrow);
-        if (b->width() != w || b->minimumWidth() != w) b->setFixedWidth(w);
+        // 下拉箭头占用的宽度
+        const int arrow = !b->menu() ? 0 :
+            b->popupMode() == QToolButton::MenuButtonPopup
+            ? kSplitArrowExtra : 8;
+
+        // 获取文字宽度
+        const int textWidth =
+            QFontMetrics(b->font()).horizontalAdvance(b->text());
+
+        // 获取图标宽度
+        const int iconWidth = b->iconSize().width();
+
+        // 取图标和文字中较大的宽度
+        const int contentWidth = std::max(textWidth, iconWidth);
+
+        // 为按钮内容和下拉箭头分别预留空间
+        const int w = std::max(
+            kMinButtonWidth,
+            contentWidth + 12
+        ) + arrow;
+
+        // 设置按钮宽度
+        if (b->width() != w || b->minimumWidth() != w)
+            b->setFixedWidth(w);
+
         f.buttonWidths.push_back(w);
       }
     }

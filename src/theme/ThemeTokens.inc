@@ -471,13 +471,13 @@ struct FontSpec {
 inline constexpr FontSpec kFonts[] = {
 
     // 工具栏分组
-    {"caption", 11.0, 400, 0.0, false},
+    {"caption", 11.0, 450, 0.0, false},
 
     // 工具栏按钮
-    {"label.sm", 12.0, 400, 0.0, false},
+    {"label.sm", 12.0, 450, 0.0, false},
 
     // 普通正文、菜单
-    {"body", 12.0, 400, 0.0, false},
+    {"body", 12.0, 450, 0.0, false},
 
     // 侧边栏标题
     {"header", 12.0, 600, 0.0, false},
@@ -485,8 +485,8 @@ inline constexpr FontSpec kFonts[] = {
     // 窗口标题
     {"title", 13.0, 600, 0.0, false},
 
-    // 模型树、参数、输入框
-    {"value", 12.0, 400, 0.0, false},
+    // 模型树、参数输入框
+    {"value", 12.0, 450, 0.0, false},
 
     // 快捷键
     {"keycap", 11.0, 400, 0.0, false},
@@ -494,6 +494,7 @@ inline constexpr FontSpec kFonts[] = {
 
 // 中文界面字体优先级
 inline constexpr const char* kFontFamilies[] = {
+    "Noto Sans SC",
     "Microsoft YaHei UI",
     "Microsoft YaHei",
     "Segoe UI",

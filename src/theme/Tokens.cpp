@@ -95,7 +95,7 @@ QFont font(TextStyle s) {
   // 取消强制等宽
   f.setFixedPitch(false);
   // 使用系统默认字体渲染方式
-  f.setHintingPreference(QFont::PreferFullHinting);
+  f.setHintingPreference(QFont::PreferNoHinting);
   // sizes are logical px; QFont::setPixelSize is integral, so go through points at the screen's
   // logical DPI to keep the half-pixel styles (10.5, 12.5, 9.5)
   double dpi = 96.0;

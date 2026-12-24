@@ -54,7 +54,7 @@ QToolButton#RibbonTool::menu-button { border: none; border-left: 1px solid trans
 QToolButton#RibbonTool::menu-button:hover { background: @{row.hover.bg}; border-left-color: @{border.subtle}; }
 QToolButton#RibbonTool::menu-button:open { background: @{accent.selFill}; }
 QToolButton#RibbonTool::menu-arrow { image: url(:/ui/@{theme}/arrow-down.svg); width: 9px; height: 9px; top: 4px; }
-QToolButton#RibbonGroupLabel { border: none; border-top: 1px solid @{border.subtle}; color: @{text.primary}; padding: 0 4px; background: transparent; }
+QToolButton#RibbonGroupLabel { border: none; border-top: 1px solid @{border.subtle}; color: @{icon.badge.teal}; padding: 0 4px; background: transparent; }
 QToolButton#RibbonGroupLabel:hover { color: @{accent.text}; }
 QToolButton#RibbonGroupLabel:pressed, QToolButton#RibbonGroupLabel:open { background: @{accent.selFill}; color: @{accent.text}; }
 QToolButton#RibbonGroupLabel::menu-indicator { image: none; width: 0; }
@@ -64,7 +64,7 @@ QToolButton#RibbonCollapsedTool { border: 1px solid transparent; border-radius: 
 QToolButton#RibbonCollapsedTool:hover { background: @{row.hover.bg}; }
 QToolButton#RibbonCollapsedTool:pressed, QToolButton#RibbonCollapsedTool:open { background: @{accent.selFill}; }
 QToolButton#RibbonCollapsedTool::menu-indicator { image: url(:/ui/@{theme}/arrow-down.svg); subcontrol-position: bottom right; subcontrol-origin: padding; width: 8px; height: 8px; }
-#RibbonGroup[collapsed="true"] QToolButton#RibbonGroupLabel { color: @{text.primary}; }
+#RibbonGroup[collapsed="true"] QToolButton#RibbonGroupLabel { color: @{icon.badge.teal}; }
 QToolButton#FinishSketchButton { background: @{button.finish.bg}; color: @{button.finish.text}; border-radius: 1px; padding: 6px 12px; border: none; }
 QToolButton#FinishSketchButton:hover { background: @{button.finish.bg/85}; }
 /* vertical toolbar (ui/toolbarArea left / right, 5.1): caption bars with a straight rule above */

@@ -342,7 +342,7 @@ void MiniCadWindow::registerCommands() {
     info.icon = entry.id; std::replace(info.icon.begin(), info.icon.end(), '.', '-');
     if (info.id == "app.preferences") info.icon = "app-options";
     info.promoted = entry.promoted; info.order = order++; info.shortcut = entry.shortcut;
-    info.tooltip = "当前为界面预览，建模功能尚未实现。";
+    info.tooltip = "";
     const std::string id = info.id, name = info.name;
     registry_.registerTool(std::make_unique<LambdaTool>(std::move(info), [this, id, name](ToolContext&) {
       if (id == "sketch.create") toolbar_->setContextualTab("SKETCH", true);

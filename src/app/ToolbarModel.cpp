@@ -101,7 +101,6 @@ std::vector<ToolbarTab> buildToolbarModel(const minicad::ToolRegistry& registry,
 
 std::string toolTooltip(const minicad::ToolInfo& info) {
   std::string s = info.name;
-  if (!info.shortcut.empty()) s += "  (" + info.shortcut + ")";
   if (!info.tooltip.empty()) s += "\n" + info.tooltip;
   return s;
 }
