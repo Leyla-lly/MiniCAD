@@ -1,4 +1,4 @@
-// MiniCAD adaptation (2026-12-11): UI commands use app/ToolbarCommands.h.
+﻿// MiniCAD adaptation (2026-12-11): UI commands use app/ToolbarCommands.h.
 // FabriCAD app: main toolbar (sections, captions, MORE, collapse).
 // SPDX-License-Identifier: LGPL-2.1-or-later
 #include "app/MainToolbar.h"
@@ -11,6 +11,7 @@
 #include <QAction>
 #include <QEvent>
 #include <QGridLayout>
+#include <QHash>
 #include <QFontMetrics>
 #include <QHBoxLayout>
 #include <QMenu>
@@ -21,6 +22,33 @@
 #include <QVBoxLayout>
 
 #include <algorithm>
+
+// 将工具栏内部标识转换为中文显示名称
+static QString chineseGroupName(const QString& name)
+{
+    static const QHash<QString, QString> names = {
+        {"SKETCH", "草图"},
+        {"CREATE", "创建"},
+        {"MODIFY", "修改"},
+        {"CONSTRUCT", "基准"},
+        {"INSPECT", "分析"},
+        {"MORE", "更多"},
+        {"DOCUMENT", "文档"},
+        {"TOOLS", "工具"},
+        {"SOLID", "实体"},
+        {"SURFACE", "曲面"},
+        {"ASSEMBLE", "装配"},
+        {"CONSTRAINTS", "约束"},
+        {"DIMENSIONS", "尺寸标注"},
+        {"GEOMETRY", "几何"},
+        {"FINISH", "完成"},
+        {"IMPORT", "导入"},
+        {"EXPORT", "导出"},
+        {"UTILITIES", "实用工具"}
+    };
+
+    return names.value(name, name);
+}
 
 namespace fabricad::app {
 
@@ -167,7 +195,7 @@ void MainToolbar::addCaptionMenu(Page& p, Section& s, QToolButton* caption) {
   menu->setToolTipsVisible(true);
   if (model.kind == SectionKind::More) {
     for (const MoreEntry& e : model.more) {
-      addMenuHeader(menu, minicad::qs(e.label));
+      addMenuHeader(menu, chineseGroupName(minicad::qs(e.label)));
       for (const auto& [group, tools] : e.groups)
         for (minicad::ITool* t : tools) {
           QAction* a = addToolMenuAction(menu, t->info());
@@ -218,7 +246,7 @@ MainToolbar::Page* MainToolbar::buildPage(bool sketch) {
       b->setObjectName("FinishSketchButton");
       b->setIcon(resourceIcon("finish-sketch"));
       b->setIconSize(QSize(20, 20));
-      b->setText("Finish Sketch");
+      b->setText(QStringLiteral("完成草图"));
       b->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
       b->setToolTip(minicad::qs(toolTooltip(model.all.front()->info())));
       b->setFocusPolicy(Qt::TabFocus);  // P5-KEYBOARD-5: reachable by Tab, a click keeps the canvas focus
@@ -271,7 +299,7 @@ MainToolbar::Page* MainToolbar::buildPage(bool sketch) {
           b->setProperty("toolbarGroups", groups.join(','));
           b->setIcon(moreIcon(e));
           b->setIconSize(QSize(kIcon, kIcon));
-          b->setText(minicad::qs(e.label));
+          b->setText(chineseGroupName(minicad::qs(e.label)));
           b->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
           b->setPopupMode(QToolButton::InstantPopup);
           b->setAutoRaise(true);
@@ -282,7 +310,7 @@ MainToolbar::Page* MainToolbar::buildPage(bool sketch) {
           auto* menu = new QMenu(b);
           menu->setToolTipsVisible(true);
           for (const auto& [group, tools] : e.groups) {
-            if (e.groups.size() > 1 || group != e.label) addMenuHeader(menu, minicad::qs(group));
+            if (e.groups.size() > 1 || group != e.label) addMenuHeader(menu, chineseGroupName(minicad::qs(group)));
             for (minicad::ITool* t : tools) {
               QAction* a = addToolMenuAction(menu, t->info());
               a->setToolTip(minicad::qs(t->info().tooltip));
@@ -311,8 +339,8 @@ MainToolbar::Page* MainToolbar::buildPage(bool sketch) {
     caption->setObjectName("RibbonGroupLabel");
     caption->setProperty("toolbarTab", minicad::qs(model.toolbarTab));
     caption->setProperty("toolbarGroup", minicad::qs(model.toolbarGroup));
-    caption->setText(minicad::qs(model.name) + QString::fromUtf8(" ▾"));
-    caption->setToolTip(minicad::qs(model.name));
+    caption->setText(chineseGroupName(minicad::qs(model.name))+ QStringLiteral(" ▾"));
+    caption->setToolTip(chineseGroupName(minicad::qs(model.name)));
     caption->setFocusPolicy(Qt::TabFocus);  // P5-KEYBOARD-5: reachable by Tab, a click keeps the canvas focus
     caption->setPopupMode(QToolButton::InstantPopup);
     caption->setAutoRaise(true);
@@ -438,7 +466,7 @@ MainToolbar::Page* MainToolbar::buildVerticalPage(bool sketch) {
       b->setIcon(resourceIcon("finish-sketch"));
       b->setToolTip(minicad::qs(toolTooltip(model.all.front()->info())));
       b->setFocusPolicy(Qt::TabFocus);  // P5-KEYBOARD-5: reachable by Tab, a click keeps the canvas focus
-      styleButton(b, "Finish");
+      styleButton(b, QStringLiteral("完成"));
       connect(b, &QToolButton::clicked, this, [this] { emit toolTriggered("sketch.finish"); });
       addAction(p, "sketch.finish", b);
       v->addWidget(b, 0, Qt::AlignHCenter);
@@ -506,7 +534,7 @@ MainToolbar::Page* MainToolbar::buildVerticalPage(bool sketch) {
           auto* menu = new QMenu(b);
           menu->setToolTipsVisible(true);
           for (const auto& [group, tools] : e.groups) {
-            if (e.groups.size() > 1 || group != e.label) addMenuHeader(menu, minicad::qs(group));
+            if (e.groups.size() > 1 || group != e.label) addMenuHeader(menu, chineseGroupName(minicad::qs(group)));
             for (minicad::ITool* t : tools) {
               QAction* a = addToolMenuAction(menu, t->info());
               a->setToolTip(minicad::qs(t->info().tooltip));

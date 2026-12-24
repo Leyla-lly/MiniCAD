@@ -43,7 +43,7 @@ namespace minicad {
                 "features", "model", "selection"
             };
             const char* titles[] = {
-                "Features", "Model", "Selection"
+                "特征树", "模型树", "选择信息"
             };
             const char* icons[] = {
                 "feature", "component", "select"
@@ -62,9 +62,9 @@ namespace minicad {
                 bodyLayout->setSpacing(6);
 
                 const char* messages[] = {
-                    "No features yet.",
-                    "No model objects.",
-                    "Nothing selected."
+                    "暂无特征",
+                    "暂无模型对象",
+                    "未选择任何对象"
                 };
 
                 // FEATURES：数量、搜索、过滤
@@ -74,7 +74,7 @@ namespace minicad {
                     auto* searchButton = panel->header()->addTool(
                         "FeatureSearchButton",
                         "search",
-                        "Search features");
+                        "搜索特征");
 
                     searchButton->setCheckable(true);
 

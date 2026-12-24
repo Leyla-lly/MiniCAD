@@ -51,20 +51,20 @@ QWidget* MiniCadWindow::buildAppBar()
     appMenu->addSeparator();
 
     // 设置 → 外观：迁移原来的主题选项
-    auto* settings = appMenu->addMenu("Settings");
+    auto* settings = appMenu->addMenu("设置");
     settings->setObjectName("MiniCadSettingsMenu");
 
     // Appearance 保留为分区标题，不再创建第二层菜单
     auto* appearance = settings;
 
     fabricad::app::addMenuHeader(
-        appearance, "Appearance");
+        appearance, "外观");
 
     auto* themeGroup = new QActionGroup(appearance);
 
     for (const auto& entry : {
-             std::pair{"Dark theme", ThemeManager::Mode::Dark},
-             std::pair{"Light theme", ThemeManager::Mode::Light}
+             std::pair{"深色主题", ThemeManager::Mode::Dark},
+             std::pair{"浅色主题", ThemeManager::Mode::Light}
         }) {
         auto* action = appearance->addAction(entry.first);
         action->setCheckable(true);
@@ -95,12 +95,12 @@ QWidget* MiniCadWindow::buildAppBar()
     row->addWidget(appButton);
 
     // 当前环境，后面随草图切换更新
-    auto* workspace = new QLabel("MODEL", bar);
+    auto* workspace = new QLabel("建模", bar);
     workspace->setObjectName("WorkspaceCaption");
     row->addWidget(workspace);
 
     // 当前文档名称，暂时作为界面占位
-    auto* document = new QLabel("Untitled", bar);
+    auto* document = new QLabel("未命名", bar);
     document->setProperty("textStyle", "value");
     row->addWidget(document);
 
@@ -140,7 +140,7 @@ MiniCadWindow::MiniCadWindow(QWidget* parent) : QMainWindow(parent), manager_(re
   setMenuWidget(header);
   viewport_ = new CadViewport(this);
   setCentralWidget(viewport_);
-  statusBar()->showMessage("Ready - toolbar UI preview; modelling commands are not implemented.");
+  statusBar()->showMessage("就绪");
   connect(toolbar_, &fabricad::app::MainToolbar::toolTriggered, this, &MiniCadWindow::runCommand);
   toolbar_->rebuild(Workspace::Design);
 
@@ -221,116 +221,118 @@ void MiniCadWindow::runCommand(const std::string& id)
 void MiniCadWindow::registerCommands() {
   struct Entry { const char* id; const char* name; const char* tab; const char* group; bool promoted; const char* shortcut = ""; };
   const Entry entries[] = {
-      // 建模环境：创建草图
-      {"sketch.create", "Create Sketch",
+      // 草图
+      {"sketch.create", "创建草图",
        "SOLID", "CREATE", true},
 
-       // 建模环境：基本体、拉伸和旋转
-       {"part.box", "Box",
+       // 基本体
+       {"part.box", "长方体",
         "SOLID", "CREATE", true},
 
-       {"part.cylinder", "Cylinder",
+       {"part.cylinder", "圆柱体",
         "SOLID", "CREATE", true},
 
-       {"part.cone", "Cone",
+       {"part.cone", "圆锥体",
         "SOLID", "CREATE", true},
 
-       {"part.sphere", "Sphere",
+       {"part.sphere", "球体",
         "SOLID", "CREATE", true},
 
-       {"part.extrude", "Extrude",
-        "SOLID", "CREATE", true},
+        // 特征建模
+        {"part.extrude", "拉伸",
+         "SOLID", "CREATE", true},
 
-       {"part.revolve", "Revolve",
-        "SOLID", "CREATE", true},
+        {"part.revolve", "旋转",
+         "SOLID", "CREATE", true},
 
-        // 建模环境：组合、圆角和倒角
-        {"part.combine", "Combine",
-         "SOLID", "MODIFY", true},
+         // 特征修改
+         {"part.combine", "布尔运算",
+          "SOLID", "MODIFY", true},
 
-        {"part.fillet", "Fillet",
-         "SOLID", "MODIFY", true},
+         {"part.fillet", "边倒圆",
+          "SOLID", "MODIFY", true},
 
-        {"part.chamfer", "Chamfer",
-         "SOLID", "MODIFY", true},
+         {"part.chamfer", "倒斜角",
+          "SOLID", "MODIFY", true},
 
-         // 辅助入口
-         {"construct.point", "Point",
-          "CONSTRUCT", "CONSTRUCT", true},
+          // 基准特征
+          {"construct.point", "点",
+           "CONSTRUCT", "CONSTRUCT", true},
 
-         {"construct.offset-plane", "Offset Plane",
-          "CONSTRUCT", "CONSTRUCT", true},
+          {"construct.offset-plane", "偏置基准平面",
+           "CONSTRUCT", "CONSTRUCT", true},
 
-         {"construct.axis", "Axis",
-          "CONSTRUCT", "CONSTRUCT", false},
+          {"construct.axis", "基准轴",
+           "CONSTRUCT", "CONSTRUCT", false},
 
-         {"inspect.measure", "Measure",
-          "INSPECT", "INSPECT", true},
+           // 分析
+           {"inspect.measure", "测量",
+            "INSPECT", "INSPECT", true},
 
-          // 文档工具：表达式与设置
-          {"app.parameters", "Expressions",
-           "TOOLS", "UTILITIES", true},
+            // 文档工具
+            {"app.parameters", "表达式",
+             "TOOLS", "UTILITIES", true},
 
-          {"app.preferences", "Settings",
-           "TOOLS", "UTILITIES", true},
+            {"app.preferences", "设置",
+             "TOOLS", "UTILITIES", true},
 
-           // 文件工具：收在 MORE 的工具菜单中
-           {"part.import", "Import",
-            "TOOLS", "IMPORT", false},
+             // 文件操作
+             {"part.import", "导入",
+              "TOOLS", "IMPORT", false},
 
-           {"part.export-step", "Export STEP",
-            "TOOLS", "EXPORT", false},
+             {"part.export-step", "导出 STEP",
+              "TOOLS", "EXPORT", false},
 
             // 草图环境：基本曲线
-            {"sketch.line", "Line",
+            {"sketch.line", "直线",
              "SKETCH", "CREATE", true, "L"},
 
-            {"sketch.rectangle", "Rectangle",
+            {"sketch.rectangle", "矩形",
              "SKETCH", "CREATE", true, "R"},
 
-            {"sketch.rectangle-3point", "3 Point Rectangle",
+            {"sketch.rectangle-3point", "三点矩形",
              "SKETCH", "CREATE", false},
 
-            {"sketch.rectangle-center", "Center Rectangle",
+            {"sketch.rectangle-center", "中心矩形",
              "SKETCH", "CREATE", false},
 
-            {"sketch.circle", "Circle",
+            {"sketch.circle", "圆",
              "SKETCH", "CREATE", true, "C"},
 
-            {"sketch.circle-3point", "3 Point Circle",
+            {"sketch.circle-3point", "三点圆",
              "SKETCH", "CREATE", false},
 
              // 草图环境：选做功能入口
-             {"sketch.profile", "Profile",
+             {"sketch.profile", "轮廓",
               "SKETCH", "CREATE", true},
 
-             {"sketch.arc-3point", "3 Point Arc",
+             {"sketch.arc-3point", "三点圆弧",
               "SKETCH", "CREATE", true},
 
-             {"sketch.arc-center", "Center Point Arc",
+             {"sketch.arc-center", "圆心圆弧",
               "SKETCH", "CREATE", false},
 
               // 草图环境：辅助编辑
-              {"sketch.trim", "Trim",
+              {"sketch.trim", "修剪",
                "SKETCH", "MODIFY", true, "T"},
 
-              {"sketch.offset", "Offset",
+              {"sketch.offset", "偏置",
                "SKETCH", "MODIFY", true},
 
-              {"sketch.dimension", "Dimension",
+              {"sketch.dimension", "尺寸标注",
                "SKETCH", "DIMENSIONS", true, "D"},
 
-              {"sketch.constraint-coincident", "Coincident",
+              {"sketch.constraint-coincident", "重合",
                "SKETCH", "CONSTRAINTS", true},
 
-              {"sketch.constraint-parallel", "Parallel",
+              {"sketch.constraint-parallel", "平行",
                "SKETCH", "CONSTRAINTS", true},
 
-              {"sketch.constraint-perpendicular", "Perpendicular",
+              {"sketch.constraint-perpendicular", "垂直",
                "SKETCH", "CONSTRAINTS", true},
 
                // 完成草图
-               {"sketch.finish", "Finish Sketch",
+               {"sketch.finish", "完成草图",
                 "SKETCH", "FINISH", true, "Ctrl+Return"},
   };
   int order = 0;
@@ -340,7 +342,7 @@ void MiniCadWindow::registerCommands() {
     info.icon = entry.id; std::replace(info.icon.begin(), info.icon.end(), '.', '-');
     if (info.id == "app.preferences") info.icon = "app-options";
     info.promoted = entry.promoted; info.order = order++; info.shortcut = entry.shortcut;
-    info.tooltip = "Toolbar preview: modelling is not implemented.";
+    info.tooltip = "当前为界面预览，建模功能尚未实现。";
     const std::string id = info.id, name = info.name;
     registry_.registerTool(std::make_unique<LambdaTool>(std::move(info), [this, id, name](ToolContext&) {
       if (id == "sketch.create") toolbar_->setContextualTab("SKETCH", true);
@@ -349,10 +351,10 @@ void MiniCadWindow::registerCommands() {
           findChild<QLabel*>("WorkspaceCaption")) {
           label->setText(
               toolbar_->currentTab() == "SKETCH"
-              ? "SKETCH"
-              : "MODEL");
+              ? "草图"
+              : "建模");
       }
-      const auto text = qs(name) + "  [" + qs(id) + "] - UI preview only";
+      const auto text = qs(name) + "：当前功能尚未实现";
       statusBar()->showMessage(text);
     }));
     if (*entry.shortcut) {

@@ -40,38 +40,38 @@ namespace minicad {
 
             // 文档根节点
             auto* root = addNode(
-                nullptr, "Untitled", "document", "document");
+                nullptr, "未命名", "document", "document");
 
             // 原点与基准方向
             auto* origin = addNode(
-                root, "Origin", "folder", "folder:origin");
+                root, "原点", "folder", "folder:origin");
 
-            addNode(origin, "Origin Point",
+            addNode(origin, "坐标原点",
                 "point", "origin:O");
 
-            addNode(origin, "X Axis",
+            addNode(origin, "X轴",
                 "axis", "origin:X");
 
-            addNode(origin, "Y Axis",
+            addNode(origin, "Y轴",
                 "axis", "origin:Y");
 
-            addNode(origin, "Z Axis",
+            addNode(origin, "Z轴",
                 "axis", "origin:Z");
 
-            addNode(origin, "XY Plane",
+            addNode(origin, "XY基准平面",
                 "plane", "origin:XY");
 
-            addNode(origin, "XZ Plane",
+            addNode(origin, "XZ基准平面",
                 "plane", "origin:XZ");
 
-            addNode(origin, "YZ Plane",
+            addNode(origin, "YZ基准平面",
                 "plane", "origin:YZ");
 
             // 没有创建模型时，这两个目录为空
-            addNode(root, "Bodies",
+            addNode(root, "实体",
                 "folder", "folder:bodies");
 
-            addNode(root, "Sketches",
+            addNode(root, "草图",
                 "folder", "folder:sketches");
 
             root->setExpanded(true);
