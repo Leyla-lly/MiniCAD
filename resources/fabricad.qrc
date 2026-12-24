@@ -37,6 +37,7 @@
   <file>icons/dark/app-list.svg</file>
   <file>icons/dark/app-ok.svg</file>
   <file>icons/dark/app-options.svg</file>
+  <file>icons/dark/app-preferences.svg</file>
   <file>icons/dark/app-pick.svg</file>
   <file>icons/dark/app-redo-alt.svg</file>
   <file>icons/dark/app-rename.svg</file>
@@ -386,6 +387,7 @@
   <file>icons/light/app-list.svg</file>
   <file>icons/light/app-ok.svg</file>
   <file>icons/light/app-options.svg</file>
+  <file>icons/light/app-preferences.svg</file>
   <file>icons/light/app-pick.svg</file>
   <file>icons/light/app-redo-alt.svg</file>
   <file>icons/light/app-rename.svg</file>

@@ -259,11 +259,11 @@ void MiniCadWindow::registerCommands() {
           {"construct.point", "点",
            "CONSTRUCT", "CONSTRUCT", true},
 
-          {"construct.offset-plane", "偏置基准平面",
+          {"construct.offset-plane", "基准平面",
            "CONSTRUCT", "CONSTRUCT", true},
 
           {"construct.axis", "基准轴",
-           "CONSTRUCT", "CONSTRUCT", false},
+           "CONSTRUCT", "CONSTRUCT", true},
 
            // 分析
            {"inspect.measure", "测量",
