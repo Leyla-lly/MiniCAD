@@ -230,8 +230,9 @@ std::vector<ToolbarSection> buildToolbarSections(const minicad::ToolRegistry& re
         }
         ToolbarSection& s = sectionNamed(out, g.name, tab.name);
         s.all = g.all;
-        s.flat = g.name == "CONSTRAINTS";
-        if (s.flat) s.promoted = g.all;
+        s.flat = false;
+        
+        if (g.name == "CONSTRAINTS") s.promoted = g.all;
         else promote(s);
       }
       continue;
