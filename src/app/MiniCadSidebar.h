@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "app/SidebarPanel.h"
+#include "app/MiniCadModelTree.h"
 
 #include <QResizeEvent>
 #include <QSplitter>
@@ -136,14 +137,23 @@ namespace minicad {
                     panel->header()->setCount(0);
                 }
 
-                // 空状态提示
-                auto* empty = new QLabel(messages[i], body);
-                empty->setObjectName("StatusDim");
-                empty->setWordWrap(true);
-                bodyLayout->addWidget(empty);
+                if (i == 1) {
+                    // MODEL 使用模型树，尽量占满内容区域
+                    bodyLayout->setContentsMargins(0, 0, 0, 0);
+                    bodyLayout->setSpacing(0);
 
-                // 空状态文字保持靠上
-                bodyLayout->addStretch(1);
+                    auto* tree = new MiniCadModelTree(body);
+                    bodyLayout->addWidget(tree, 1);
+                }
+                else {
+                    // FEATURES、SELECTION 暂时保留空状态
+                    auto* empty = new QLabel(messages[i], body);
+                    empty->setObjectName("StatusDim");
+                    empty->setWordWrap(true);
+
+                    bodyLayout->addWidget(empty);
+                    bodyLayout->addStretch(1);
+                }
 
                 panel->setBody(body);
 

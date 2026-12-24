@@ -4,6 +4,7 @@
 #include "app/SidebarPanel.h"
 #include "app/MiniCadSidebar.h"
 #include "app/Icons.h"
+#include "viewer/CadViewport.h"
 
 #include <QCursor>
 #include <QHBoxLayout>
@@ -137,10 +138,8 @@ MiniCadWindow::MiniCadWindow(QWidget* parent) : QMainWindow(parent), manager_(re
   toolbar_ = new fabricad::app::MainToolbar(manager_, header);
   layout->addWidget(toolbar_);
   setMenuWidget(header);
-  canvas_ = new QLabel("MiniCAD\n\nToolbar UI preview\nSelect a tool to see its command below.", this);
-  canvas_->setObjectName("MiniCadCanvas");
-  canvas_->setAlignment(Qt::AlignCenter);
-  setCentralWidget(canvas_);
+  viewport_ = new CadViewport(this);
+  setCentralWidget(viewport_);
   statusBar()->showMessage("Ready - toolbar UI preview; modelling commands are not implemented.");
   connect(toolbar_, &fabricad::app::MainToolbar::toolTriggered, this, &MiniCadWindow::runCommand);
   toolbar_->rebuild(Workspace::Design);
@@ -354,7 +353,6 @@ void MiniCadWindow::registerCommands() {
               : "MODEL");
       }
       const auto text = qs(name) + "  [" + qs(id) + "] - UI preview only";
-      canvas_->setText("MiniCAD\n\n" + text);
       statusBar()->showMessage(text);
     }));
     if (*entry.shortcut) {

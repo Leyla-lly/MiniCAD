@@ -4,6 +4,7 @@
 class QLabel;
 namespace fabricad::app { class MainToolbar; }
 namespace minicad {
+ class CadViewport;
 class MiniCadWindow : public QMainWindow {
   Q_OBJECT
  public:
@@ -16,7 +17,7 @@ class MiniCadWindow : public QMainWindow {
   ToolRegistry registry_;
   ToolManager manager_;
   fabricad::app::MainToolbar* toolbar_ = nullptr;
-  QLabel* canvas_ = nullptr;
+  CadViewport* viewport_ = nullptr;
   QWidget* buildAppBar();
 };
 }
