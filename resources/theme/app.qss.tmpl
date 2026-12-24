@@ -1,4 +1,4 @@
-/* FabriCAD application stylesheet template (docs/plans/ui-redesign.md section 2.2).
+﻿/* FabriCAD application stylesheet template (docs/plans/ui-redesign.md section 2.2).
    Hand-written; colours only through @{token} or @{alias} placeholders, optionally with an alpha
    percentage (@{surface.panel/92}). No raw colour literals and no fonts: ThemeManager sets the
    fonts per class and objectName (section 3). tools/theme/gen_tokens.py --check validates this file.
@@ -54,7 +54,7 @@ QToolButton#RibbonTool::menu-button { border: none; border-left: 1px solid trans
 QToolButton#RibbonTool::menu-button:hover { background: @{row.hover.bg}; border-left-color: @{border.subtle}; }
 QToolButton#RibbonTool::menu-button:open { background: @{accent.selFill}; }
 QToolButton#RibbonTool::menu-arrow { image: url(:/ui/@{theme}/arrow-down.svg); width: 9px; height: 9px; top: 4px; }
-QToolButton#RibbonGroupLabel { border: none; border-top: 1px solid @{border.subtle}; color: @{text.secondary}; padding: 0 4px; background: transparent; }
+QToolButton#RibbonGroupLabel { border: none; border-top: 1px solid @{border.subtle}; color: @{text.primary}; padding: 0 4px; background: transparent; }
 QToolButton#RibbonGroupLabel:hover { color: @{accent.text}; }
 QToolButton#RibbonGroupLabel:pressed, QToolButton#RibbonGroupLabel:open { background: @{accent.selFill}; color: @{accent.text}; }
 QToolButton#RibbonGroupLabel::menu-indicator { image: none; width: 0; }

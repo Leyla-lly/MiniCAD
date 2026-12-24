@@ -56,8 +56,8 @@ namespace {
 constexpr int kIcon = 24;          // tool icon (5.1)
 constexpr int kSmallIcon = 18;     // flat grids (CONSTRAINTS)
 constexpr int kButtonHeight = 50;  // icon + gap + label.sm
-constexpr int kCaptionHeight = 16;
-constexpr int kRowHeight = 70;     // 52 button row + 16 caption + border
+constexpr int kCaptionHeight = 20;
+constexpr int kRowHeight = 74;     // 52 button row + 16 caption + border
 constexpr int kMinButtonWidth = 48;
 constexpr int kSplitArrowExtra = 13;  // label room lost to a split button's arrow zone
 constexpr int kButtonSpacing = 2;

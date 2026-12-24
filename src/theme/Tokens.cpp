@@ -1,4 +1,4 @@
-// FabriCAD theme: design tokens at runtime.
+﻿// FabriCAD theme: design tokens at runtime.
 // SPDX-License-Identifier: LGPL-2.1-or-later
 #include "theme/Tokens.h"
 
@@ -90,9 +90,12 @@ QFont font(TextStyle s) {
   for (const char* f : gen::kFontFamilies) families << QString::fromLatin1(f);
   QFont f;
   f.setFamilies(families);
-  f.setStyleHint(QFont::Monospace);
-  f.setFixedPitch(true);
-  f.setHintingPreference(QFont::PreferNoHinting);
+  // 使用无衬线界面字体
+  f.setStyleHint(QFont::SansSerif);
+  // 取消强制等宽
+  f.setFixedPitch(false);
+  // 使用系统默认字体渲染方式
+  f.setHintingPreference(QFont::PreferFullHinting);
   // sizes are logical px; QFont::setPixelSize is integral, so go through points at the screen's
   // logical DPI to keep the half-pixel styles (10.5, 12.5, 9.5)
   double dpi = 96.0;
