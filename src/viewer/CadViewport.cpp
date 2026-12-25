@@ -1,4 +1,4 @@
-﻿#include "viewer/CadViewport.h"
+#include "viewer/CadViewport.h"
 #include "app/ThemeManager.h"
 #include "theme/Tokens.h"
 
@@ -37,6 +37,13 @@
 
 #include <QDebug>
 #include <utility>
+#include <cmath>
+#include <vector>
+#include <Precision.hxx>
+#include <Standard_Failure.hxx>
+#include <TopExp.hxx>
+#include <TopTools_IndexedMapOfShape.hxx>
+#include <TopoDS_Vertex.hxx>
 
 namespace minicad {
     namespace {
@@ -118,118 +125,115 @@ namespace minicad {
         }
 
     } // namespace
+// 保存原始实体和显示对象，切换主题时不重建几何。
+struct CadViewport::Scene {
+    struct Body {
+        TopoDS_Shape shape;
+        vtkSmartPointer<vtkActor> faces;
+        vtkSmartPointer<vtkActor> edges;
+    };
+    vtkNew<vtkRenderer> renderer;
+    std::vector<Body> bodies;
+};
+CadViewport::~CadViewport() = default;
+
 CadViewport::CadViewport(QWidget* parent)
-    : QVTKOpenGLNativeWidget(parent)
+    : QVTKOpenGLNativeWidget(parent), scene_(std::make_unique<Scene>())
 {
     setObjectName("CadViewport");
     setFocusPolicy(Qt::StrongFocus);
-
-    // Qt 管理 OpenGL 环境，VTK 使用通用渲染窗口
     vtkNew<vtkGenericOpenGLRenderWindow> window;
     window->SetMultiSamples(0);
     setRenderWindow(window.GetPointer());
-
-    // 渲染器：管理背景、模型和摄像机
-    vtkNew<vtkRenderer> renderer;
-    renderer->SetBackground(0.08, 0.09, 0.11);
-    window->AddRenderer(renderer.GetPointer());
-
-    // OCCT 创建长方体：80 × 60 × 40，中心位于世界原点
-    BRepPrimAPI_MakeBox builder(
-        gp_Pnt(-40.0, -30.0, -20.0),
-        80.0, 60.0, 40.0);
-
-    const TopoDS_Shape shape = builder.Shape();
-
-    // 将 OCCT 模型转换成 VTK 网格
-    auto polyData = shapeToPolyData(shape);
-
-    if (!polyData || polyData->GetNumberOfPolys() == 0) {
-        qCritical() << "OCCT to VTK conversion failed.";
-        return;
-    }
-
-    // 由 OCCT 计算体积，辅助验证
-    GProp_GProps properties;
-    BRepGProp::VolumeProperties(shape, properties);
-
-    qInfo() << "OCCT box volume:" << properties.Mass();
-    qInfo() << "VTK triangle count:"
-        << polyData->GetNumberOfPolys();
-
-    // VTK 显示 OCCT 生成的网格
-    vtkNew<vtkPolyDataMapper> mapper;
-    mapper->SetInputData(polyData.GetPointer());
-
-    // 可显示的模型
-    vtkNew<vtkActor> actor;
-    actor->SetMapper(mapper.GetPointer());
-
-    actor->GetProperty()->SetColor(0.35, 0.65, 0.85);
-    actor->GetProperty()->EdgeVisibilityOn();
-    actor->GetProperty()->SetEdgeColor(0.15, 0.17, 0.20);
-
-    renderer->AddActor(actor.GetPointer());
-
-    // 初始视角：Z 轴向上，从斜上方观察
-    auto* camera = renderer->GetActiveCamera();
-    camera->SetPosition(1.0, 1.0, 1.0);
-    camera->SetFocalPoint(0.0, 0.0, 0.0);
-    camera->SetViewUp(0.0, 0.0, 1.0);
-
-    renderer->ResetCamera();
-    renderer->ResetCameraClippingRange();
-
-    // 先使用 VTK 默认的轨迹球交互
+    window->AddRenderer(scene_->renderer.GetPointer());
+    auto* camera=scene_->renderer->GetActiveCamera();
+    camera->SetPosition(1,1,1);
+    camera->SetFocalPoint(0,0,0);
+    camera->SetViewUp(0,0,1);
     vtkNew<vtkInteractorStyleTrackballCamera> style;
-    window->GetInteractor()->SetInteractorStyle(
-        style.GetPointer());
-
-    // 读取当前主题，更新三维区域的颜色
-    auto applyTheme = [
-        this,
-        renderer = vtkSmartPointer<vtkRenderer>(renderer.GetPointer()),
-        actor = vtkSmartPointer<vtkActor>(actor.GetPointer())
-    ](fabricad::theme::Theme theme) {
-            using namespace fabricad::theme;
-
-            const QColor top = color(Tok::VpBgTop, theme);
-            const QColor bottom = color(Tok::VpBgBottom, theme);
-            const QColor body = color(Tok::BodyDefault, theme);
-            const QColor edge = color(Tok::BodyEdge, theme);
-
-            // VTK 的 Background 是下方颜色，Background2 是上方颜色
-            renderer->SetBackground(
-                bottom.redF(), bottom.greenF(), bottom.blueF());
-
-            renderer->SetBackground2(
-                top.redF(), top.greenF(), top.blueF());
-
-            renderer->GradientBackgroundOn();
-
-            actor->GetProperty()->SetColor(
-                body.redF(), body.greenF(), body.blueF());
-
-            actor->GetProperty()->SetEdgeColor(
-                edge.redF(), edge.greenF(), edge.blueF());
-
-            // 窗口已显示时，让 VTK 重新生成画面
-            if (isValid() && renderWindow()) {
-                renderWindow()->Render();
-            }
-
-            update();
-        };
-
-    // 切换深色、浅色主题时，同步更新三维区域
-    connect(
-        &fabricad::app::ThemeManager::instance(),
-        &fabricad::app::ThemeManager::themeChanged,
-        this,
-        applyTheme);
-
-    // 启动时也应用一次，避免启动后仍显示旧颜色
-    applyTheme(fabricad::app::ThemeManager::instance().theme());
+    window->GetInteractor()->SetInteractorStyle(style.GetPointer());
+    connect(&fabricad::app::ThemeManager::instance(),
+            &fabricad::app::ThemeManager::themeChanged,this,[this]{refreshColors();});
+    refreshColors();
 }
 
+void CadViewport::refreshColors()
+{
+    using namespace fabricad::theme;
+    const QColor top=color(Tok::VpBgTop), bottom=color(Tok::VpBgBottom);
+    scene_->renderer->SetBackground(bottom.redF(),bottom.greenF(),bottom.blueF());
+    scene_->renderer->SetBackground2(top.redF(),top.greenF(),top.blueF());
+    scene_->renderer->GradientBackgroundOn();
+    const QColor face=color(Tok::BodyDefault), edge=color(Tok::BodyEdge);
+    for (const auto& body : scene_->bodies) {
+        body.faces->GetProperty()->SetColor(face.redF(),face.greenF(),face.blueF());
+        body.edges->GetProperty()->SetColor(edge.redF(),edge.greenF(),edge.blueF());
+    }
+    if(isValid() && renderWindow()) renderWindow()->Render();
+    update();
+}
+
+// 长方体的边都是直线。只绘制 12 条拓扑边，避免三角网格对角线。
+static vtkSmartPointer<vtkPolyData> boxEdges(const TopoDS_Shape& shape)
+{
+    TopTools_IndexedMapOfShape edges;
+    TopExp::MapShapes(shape,TopAbs_EDGE,edges);
+    vtkNew<vtkPoints> points;
+    points->SetDataTypeToDouble();
+    vtkNew<vtkCellArray> lines;
+    for (int i=1;i<=edges.Extent();++i) {
+        TopoDS_Vertex first,last;
+        TopExp::Vertices(TopoDS::Edge(edges(i)),first,last);
+        const auto a=BRep_Tool::Pnt(first), b=BRep_Tool::Pnt(last);
+        vtkIdType ids[2]={points->InsertNextPoint(a.X(),a.Y(),a.Z()),
+                         points->InsertNextPoint(b.X(),b.Y(),b.Z())};
+        lines->InsertNextCell(2,ids);
+    }
+    auto data=vtkSmartPointer<vtkPolyData>::New();
+    data->SetPoints(points);
+    data->SetLines(lines);
+    return data;
+}
+
+static vtkSmartPointer<vtkActor> makeActor(vtkPolyData* data)
+{
+    vtkNew<vtkPolyDataMapper> mapper;
+    mapper->SetInputData(data);
+    auto actor=vtkSmartPointer<vtkActor>::New();
+    actor->SetMapper(mapper);
+    return actor;
+}
+
+QString CadViewport::createBox(double length,double width,double height)
+{
+    for(double d : {length,width,height})
+        if(!std::isfinite(d) || d<=Precision::Confusion())
+            return "尺寸过小，请输入大于 0.0000001 mm 的数值。";
+    try {
+        BRepPrimAPI_MakeBox builder(gp_Pnt(0,0,0),length,width,height);
+        builder.Build();
+        if(!builder.IsDone()) return "长方体创建失败，请检查尺寸。";
+        const TopoDS_Shape shape=builder.Shape();
+        auto mesh=shapeToPolyData(shape);
+        if(!mesh || !mesh->GetNumberOfPolys()) return "实体网格生成失败，请调整尺寸。";
+        auto faces=makeActor(mesh);
+        auto edges=makeActor(boxEdges(shape));
+        faces->GetMapper()->SetResolveCoincidentTopologyToPolygonOffset();
+        faces->GetMapper()->SetRelativeCoincidentTopologyPolygonOffsetParameters(1,1);
+        edges->GetProperty()->LightingOff();
+        edges->GetProperty()->SetLineWidth(1.3f);
+        edges->PickableOff();
+        // 只有构造和转换都成功后才将实体加入场景。
+        scene_->bodies.push_back({shape,faces,edges});
+        scene_->renderer->AddActor(faces);
+        scene_->renderer->AddActor(edges);
+        scene_->renderer->ResetCamera();
+        scene_->renderer->ResetCameraClippingRange();
+        refreshColors();
+        return {};
+    } catch(const Standard_Failure& e) {
+        qWarning()<<"OCCT:"<<e.GetMessageString();
+        return "建模失败，请检查长宽高后重试。";
+    }
+}
 } // namespace minicad

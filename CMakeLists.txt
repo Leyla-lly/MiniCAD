@@ -55,6 +55,8 @@ message(STATUS "MiniCAD OCCT version: ${OpenCASCADE_VERSION}")
 message(STATUS "MiniCAD OCCT include: ${OpenCASCADE_INCLUDE_DIR}")
 
 set(MINICAD_UI_SOURCES
+    src/app/CommandCard.cpp src/app/CommandCard.h
+    src/app/BoxDialog.cpp src/app/BoxDialog.h
     src/app/SidebarPanel.cpp src/app/SidebarPanel.h
     src/app/MiniCadWindow.cpp src/app/MiniCadWindow.h
     src/app/MainToolbar.cpp src/app/MainToolbar.h

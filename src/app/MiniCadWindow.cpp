@@ -1,4 +1,5 @@
 ﻿#include "app/MiniCadWindow.h"
+#include "app/BoxDialog.h"
 #include "app/MainToolbar.h"
 #include "app/ThemeManager.h"
 #include "app/SidebarPanel.h"
@@ -158,6 +159,14 @@ MiniCadWindow::MiniCadWindow(QWidget* parent) : QMainWindow(parent), manager_(re
 
 void MiniCadWindow::runCommand(const std::string& id)
 {
+    if (id == "part.box") {
+        if (!boxDialog_) boxDialog_ = new BoxDialog(viewport_);
+        statusBar()->clearMessage();
+        boxDialog_->begin();
+        return;
+    }
+    if (boxDialog_ && id != "app.preferences" && id != "app.parameters")
+        boxDialog_->hide();
     if (id == "app.preferences") {
         auto* menu =
             findChild<QMenu*>("MiniCadSettingsMenu");
